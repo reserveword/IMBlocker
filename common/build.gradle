@@ -29,6 +29,7 @@ dependencies {
 	compileOnly "maven.modrinth:ixeris:$ixeris_version"
 	compileOnly "maven.modrinth:armourers-workshop:forge-1.21.1-3.2.7-beta"
 	compileOnly "icyllis.modernui:ModernUI-Core:$modernui_version"
+	compileOnly "androidx.compose.ui:ui:1.13.0"
 }
 
 sourceSets {
@@ -36,10 +37,11 @@ sourceSets {
 		java {
 			srcDir 'src/shadow/java'
 		}
+		compileClasspath += sourceSets.main.compileClasspath
 	}
 	
 	main {
-		compileClasspath += sourceSets.shadow.output
+		compileClasspath = files(sourceSets.shadow.output) + compileClasspath
 	}
 }
 

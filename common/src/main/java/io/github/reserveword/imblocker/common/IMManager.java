@@ -33,6 +33,8 @@ public final class IMManager {
 	}
 	
 	private static boolean isEnhancedLinuxImplPresent;
+
+	private static boolean unlockPending = false;
 	
 	private IMManager() {}
 	
@@ -90,11 +92,21 @@ public final class IMManager {
 	}
 	
 	public static void evaluateKeyInput(boolean isUnlockIMEKey, int action, int modifiers) {
-		if(IMBlockerConfig.INSTANCE.getEnglishStateImpl() == EnglishStateImpl.DISABLE_IM &&
-				isUnlockIMEKey && (modifiers & 14) == 0 && action == 0) {
-			FocusableObject focusOwner = FocusManager.getFocusOwner();
-			if(focusOwner != null && focusOwner.getPreferredState()) {
-				setState(true);
+		if(IMBlockerConfig.INSTANCE.getEnglishStateImpl() == EnglishStateImpl.DISABLE_IM) {
+			if(isUnlockIMEKey) {
+				if((modifiers & 14) == 0) {
+					if(action == 1) {
+						unlockPending = true;
+					}else if(action == 0 && unlockPending) {
+						FocusableObject focusOwner = FocusManager.getFocusOwner();
+						if(focusOwner != null && focusOwner.getPreferredState()) {
+							IMManager.setState(true);
+						}
+						unlockPending = false;
+					}
+				}
+			}else {
+				unlockPending = false;
 			}
 		}
 	}

@@ -16,6 +16,7 @@ public class IMBlockerMixinPlugin implements IMixinConfigPlugin {
 	
 	static {
 		validMixins = Lists.newArrayList(
+				"internal.IMBlockerAutoConfigMixin",
 				"AbstractCommandBlockScreenMixin",
 				"ChatScreenMixin",
 				"AbstractWidgetMixin",
@@ -99,11 +100,29 @@ public class IMBlockerMixinPlugin implements IMixinConfigPlugin {
 			validMixins.add("compat.ModernUITextViewMixin");
 			validMixins.add("compat.ModernUIEditTextMixin");
 		}
+		
+		if(IMBlockerCore.hasMod("polycompose")) {
+			validMixins.add("compat.ComposeCoreTextFieldKtMixin");
+			validMixins.add("compat.ComposeTextFieldValueAccessor");
+			validMixins.add("compat.ComposeLegacyTextFieldStateMixin");
+		}
 	}
 	
 	@Override
 	public List<String> getMixins() {
 		return validMixins;
+	}
+	
+	@Override
+	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+		if(targetClassName.equals("io.github.reserveword.imblocker.common.IMBlockerAutoConfig")) {
+			if(!Platform.isLinux()) {
+				targetClass.fields.remove(3);
+			}
+			if(!Platform.isWindows()) {
+				targetClass.fields.remove(2);
+			}
+		}
 	}
 
 	public void onLoad(String mixinPackage) {}
@@ -111,5 +130,4 @@ public class IMBlockerMixinPlugin implements IMixinConfigPlugin {
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) { return true; }
 	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
 	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
-	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 }
